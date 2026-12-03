@@ -1,4 +1,4 @@
-# D7 self-audit commands, run 2026-12-03T20:44Z at commit b75f964
+# D7 self-audit commands, run 2026-12-03T21:51Z at commit d175ad9
 $ git ls-files | grep -i env
 app/.env.example
 $ git log -p | grep -iE "SESSION_SECRET=[0-9a-f]{32}|api[_-]?key\s*=|password\s*=..." (demo/test passwords excluded)
