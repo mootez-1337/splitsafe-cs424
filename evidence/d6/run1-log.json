@@ -1,0 +1,86 @@
+[
+  {
+    "attack": "sqli",
+    "step": "login bypass attempt",
+    "status": 401,
+    "screenshot": "run1-2.1-sqli-login.png"
+  },
+  {
+    "attack": "sqli",
+    "step": "payload in expense description",
+    "status": 200,
+    "before": 5,
+    "after": 6,
+    "storedLiterally": true,
+    "screenshot": "run1-2.1-sqli-expense.png"
+  },
+  {
+    "attack": "sqli",
+    "step": "payload in URL id",
+    "status": 404,
+    "screenshot": "run1-2.1-sqli-url.png"
+  },
+  {
+    "attack": "mass",
+    "step": "extra fields on add expense",
+    "status": 200,
+    "createdByIsCarol": true,
+    "groupIsFlat": true,
+    "amount_cents": 2500,
+    "version": 1,
+    "carolRole": "member",
+    "screenshot": "run1-2.2-mass-assignment.png"
+  },
+  {
+    "attack": "mass",
+    "step": "organizer_id on create group",
+    "organizerIsCarol": true
+  },
+  {
+    "attack": "xss",
+    "step": "stored payload viewed by another member",
+    "dialogs": 0,
+    "rawScriptInHtml": false,
+    "escapedInHtml": true,
+    "csp": "default-src 'self';script-src 'self';style-src 'self';img-src 'self';form-action 'self';frame-ancestors 'none';object-src 'none';base-uri 'none'",
+    "screenshot": "run1-2.3-xss.png"
+  },
+  {
+    "attack": "upload",
+    "step": "htmlAsPng",
+    "status": 400
+  },
+  {
+    "attack": "upload",
+    "step": "svgScript",
+    "status": 400
+  },
+  {
+    "attack": "upload",
+    "step": "traversalName",
+    "status": 302
+  },
+  {
+    "attack": "upload",
+    "step": "tooBig",
+    "status": 400
+  },
+  {
+    "attack": "upload",
+    "step": "stored name for traversal attempt",
+    "storedAs": "1dd1e55b-d5fb-4cbf-a78c-5033682ae79c.png",
+    "publicEvilExists": false
+  },
+  {
+    "attack": "upload",
+    "step": "summary",
+    "screenshot": "run1-2.4-upload.png"
+  },
+  {
+    "attack": "csrf",
+    "step": "cross-origin auto-submitting form",
+    "status": 403,
+    "expenseStillExists": true,
+    "screenshot": "run1-2.5-csrf.png"
+  }
+]
