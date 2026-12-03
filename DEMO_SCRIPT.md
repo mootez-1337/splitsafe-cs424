@@ -1,4 +1,14 @@
-# SplitSafe demo video script (about 4–5 minutes)
+# SplitSafe demo video script
+
+**A recorded version already exists:** `evidence/demo/splitsafe-demo.mp4` (2 min 05 s, 1280×720, with captions). It was
+recorded by `app/scripts/record-demo.mjs`, which drives a real Chromium against the local app (fake seed data) and
+also saves the screenshots `evidence/demo/NN-*.png` and the server's log `evidence/demo/server-log.jsonl`. To re-record:
+```bash
+cd app && npm run seed && node src/server.js > ../evidence/demo/server-log.jsonl   # terminal 1
+cd app && node scripts/record-demo.mjs && cd ../evidence/demo && \
+  ffmpeg -y -i splitsafe-demo.webm -c:v libx264 -pix_fmt yuv420p -movflags +faststart splitsafe-demo.mp4
+```
+The recording has no voice. If you want narration, record yourself following the scenes below (about 4–5 minutes).
 
 Record the screen yourself (e.g. OBS or the GNOME screen recorder). Everything runs locally with **fake** seed data.
 

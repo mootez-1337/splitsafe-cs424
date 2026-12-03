@@ -1,0 +1,13 @@
+digraph J {
+  graph [rankdir=LR, bgcolor="transparent", nodesep=0.2, ranksep=0.25, pad=0.1];
+  node [shape=box, style="rounded,filled", fontname="Helvetica-Bold", fontsize=13, fillcolor="#1F3A5F", fontcolor="white", color="#1F3A5F", margin="0.15,0.1", width=1.45];
+  edge [color="#B3261E", penwidth=2, arrowsize=0.8];
+  a [label="User needs\n38 real quotes"];
+  b [label="User personas\nP1 · P2 · P3\nSR-A: 44"];
+  c [label="Attacker personas\nAP1 · AP2\nSR-B: 47", fillcolor="#B3261E", color="#B3261E"];
+  d [label="AI review\n48 suggestions\nSR-C: 55"];
+  e [label="STRIDE\n20 threats\nSR-D: 57", fillcolor="#B3261E", color="#B3261E"];
+  f [label="Secure design\nDFD · 6 boundaries\nauthz service"];
+  g [label="Implementation\nSI1 · SI2 · SI3\n144 tests", fillcolor="#1B6E3A", color="#1B6E3A"];
+  a -> b -> c -> d -> e -> f -> g;
+}

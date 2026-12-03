@@ -1,0 +1,25 @@
+@startuml
+!include _style.iuml
+title SI3 · Every ID goes through the authorization service (FR-09, FR-17)
+actor "Bob\n(member, AP2)" as B
+participant "Session" as S
+participant "Route" as R
+participant "authz.js" as Z
+database "SQLite" as DB
+participant "Security log" as L
+B -> S : GET /groups/{Dave's group}
+S -> R : userId = Bob
+R -> Z : member(req, gid)
+Z -> DB : SELECT membership WHERE group_id = ? AND user_id = ?
+DB --> Z : (none)
+Z -> L : access_denied {what: group, id}
+Z --> B : 404 Not found\n(same as a missing group)
+== edit someone else's expense ==
+B -> R : GET /expenses/{Alice's expense}/edit
+R -> Z : expenseForChange(req, eid)
+Z -> DB : load expense + Bob's membership
+Z -> Z : created_by == Bob OR Bob is organizer?
+Z -> L : access_denied {what: expense_change}
+Z --> B : 403 Not allowed
+note over Z : Deny by default: any exception\nin a check = request refused
+@enduml

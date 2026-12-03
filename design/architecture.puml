@@ -1,0 +1,42 @@
+@startuml
+!include _style.iuml
+skinparam componentStyle rectangle
+left to right direction
+skinparam RectangleBorderColor #1F3A5F
+title SplitSafe architecture with security controls
+rectangle "User's device (untrusted)" as Z1 #FDEBD0 {
+  [Browser\nHTML forms, no client JS] as BR
+}
+rectangle "SplitSafe server (Node.js / Express 5, 127.0.0.1)" as Z2 {
+  [helmet: CSP, HSTS, nosniff] as H
+  [Rate limits + body limits] as RLm
+  [express-session\n(SQLite store)] as SE
+  [CSRF token check] as C
+  [zod allow-list validation] as V
+  [authz.js\ncentral authorization] as AZ
+  [Routes: auth, groups,\nexpenses, settlements] as RT
+  [money.js\ninteger cents] as MO
+  [pino security log\n(redacted)] as LG
+  [.env secret\n(git-ignored)] as ENV
+}
+rectangle "Data (server only)" as Z3 #D5F5E3 {
+  database "SQLite (mode 600)\nusers · groups · expenses\nsessions · audit_log (append-only)" as DB
+  folder "data/uploads\nrandom names, outside web root" as UP
+}
+rectangle "Third party" as Z4 #FDEBD0 {
+  [Email (local outbox)] as MAIL
+}
+BR --> H : HTTPS in prod (TB-01)
+H --> RLm
+RLm --> SE
+SE --> C
+C --> V
+V --> AZ
+AZ --> RT
+RT --> MO
+RT --> DB : prepared statements (TB-02)
+RT --> UP : magic-byte checked
+RT --> MAIL : reset / invite links (TB-03)
+RT ..> LG
+ENV ..> SE : signs cookie
+@enduml

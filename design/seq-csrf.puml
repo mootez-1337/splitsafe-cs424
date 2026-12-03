@@ -1,0 +1,18 @@
+@startuml
+!include _style.iuml
+title SI1 · CSRF attack from another site (NFR-23)
+actor "Alice\n(logged in)" as A
+participant "Attacker page\n127.0.0.1:4000" as E
+participant "SplitSafe\n127.0.0.1:3000" as S
+database "Session store" as DB
+A -> E : opens "You won a free trip!"
+E -> S : auto POST /expenses/{id}/delete\n(browser attaches ss.sid cookie)
+S -> DB : session token for this cookie
+S -> S : body._csrf missing / wrong\n(constant-time compare)
+S --> A : 403 "Request blocked" + log csrf_rejected
+note right of S : The token is only in SplitSafe's own forms,\nso another site cannot know it.\nSameSite=Lax does NOT help here:\nsame host, different port = same site.
+== legitimate delete ==
+A -> S : GET /groups/{id} (page with hidden _csrf)
+A -> S : POST /expenses/{id}/delete + _csrf
+S --> A : 302 deleted (if creator / organizer)
+@enduml

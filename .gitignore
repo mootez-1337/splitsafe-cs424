@@ -10,3 +10,4 @@ __pycache__/
 .~lock*
 app/data/
 .venv/
+evidence/demo/*.webm

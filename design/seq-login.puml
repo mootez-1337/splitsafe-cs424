@@ -1,0 +1,33 @@
+@startuml
+!include _style.iuml
+title SI2 · POST /login (FR-01, FR-02, NFR-07, NFR-20)
+actor "User or AP1 bot" as U
+participant "Rate limiter\n10 / IP / 15 min" as RL
+participant "Auth route" as A
+database "SQLite\nusers, sessions" as DB
+participant "Mailer" as M
+U -> RL : email + password
+alt more than 10 attempts from this IP
+  RL --> U : 429 Too many requests
+else
+  RL -> A
+  A -> DB : SELECT user WHERE email = ?
+  alt unknown email
+    A -> A : dummy Argon2id verify\n(same timing)
+    A --> U : 401 "Invalid email or password."
+  else account locked
+    A --> U : 401 same generic message
+  else wrong password
+    A -> DB : failed_logins + 1
+    opt 5th failure
+      A -> DB : locked_until = now + 15 min
+      A -> M : "account temporarily locked" email
+    end
+    A --> U : 401 same generic message
+  else Argon2id verify OK
+    A -> DB : reset failed_logins
+    A -> DB : session.regenerate() (new ID)
+    A --> U : 302 + Set-Cookie ss.sid\nHttpOnly; SameSite=Lax; (Secure in prod)
+  end
+end
+@enduml

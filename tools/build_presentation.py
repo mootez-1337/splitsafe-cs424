@@ -104,6 +104,16 @@ def pic(slide, path, x, y, w=None, h=None):
     return slide.shapes.add_picture(os.path.join(ROOT, path), Inches(x), Inches(y), **kw)
 
 
+def shotpic(slide, path, x, y, w, label, h=None):
+    """Screenshot with a thin border and a caption under it."""
+    p = pic(slide, path, x, y, w=w, h=h) if h is None else pic(slide, path, x, y, h=h)
+    p.line.color.rgb = RGBColor(0xAA, 0xB4, 0xC0)
+    p.line.width = Pt(0.75)
+    if label:
+        text(slide, x, y + p.height / 914400 + 0.02, w, 0.3, label, size=10, color=GREY)
+    return p
+
+
 # 1 ---------------------------------------------------------------- title
 s = prs.slides.add_slide(BLANK)
 box(s, 0, 0, 13.333, 7.5, fill=NAVY)
@@ -112,22 +122,37 @@ text(s, 0.8, 3.3, 11.5, 0.8, "The security journey of a shared-expense app: from
 text(s, 0.8, 5.4, 11.5, 0.9, ["Mootez Benslimen · CS424 Secure Software Design and Development · MedTech", "December 2026"], size=16, color=RGBColor(0xD6, 0xEA, 0xF8))
 s.notes_slide.notes_text_frame.text = "(15 s) Introduce yourself and the one-line idea: groups record shared costs, SplitSafe computes who owes whom. Today: how its security evolved, not a tour of the deliverables."
 
+# 1b ---------------------------------------------------------------- journey
+s = slide("The security journey in one picture", "Roadmap",
+          "(30 s) This is the plan of the talk and of the project: each stage produced requirements that the next stage challenged. Red boxes are the attacker-driven stages. I will show the most important examples, not every deliverable.")
+pic(s, "design/journey.png", 0.5, 1.6, w=12.3)
+parts = [("1", "Users", "who needs what"), ("2", "Attackers", "new risks → SR-B / SR-C"), ("3", "Threats", "STRIDE, DFD, sequences"),
+         ("4", "Architecture", "mechanisms"), ("5", "SI1 · SI2 · SI3", "implementation + attacks"), ("6", "Conclusion", "limits")]
+for i, (n_, h_, b_) in enumerate(parts):
+    x0 = 0.5 + i * 2.07
+    box(s, x0, 3.4, 1.95, 1.9)
+    text(s, x0 + 0.12, 3.48, 1.75, 0.5, n_, size=24, color=RED, bold_first=True)
+    text(s, x0 + 0.12, 4.0, 1.75, 0.4, h_, size=14, color=NAVY, bold_first=True)
+    text(s, x0 + 0.12, 4.65, 1.75, 0.5, b_, size=12, color=GREY)
+text(s, 0.5, 5.75, 12.3, 1.0, ["Evidence for every claim is in the repository: tests, D6 attack screenshots, a demo video recorded against the running app, and the security log it produced."], size=15, color=GREY)
+
 # 2 ---------------------------------------------------------------- users
 s = slide("Who uses SplitSafe, and what they need", "1 · Understanding the application and its users",
-          "(1 min 15) Explain the app in one sentence. Personas come from 38 real quotes (app-store reviews, Trustpilot, Mumsnet, Splitwise help centre), grouped by hand into 5 concerns. "
-          "Key insight: in the market leader anyone can edit anything (Splitwise help article) and users complain of expenses 'inadvertently edited and removed by any member'. "
+          "(1 min) Explain the app with the screenshot: a group, who owes whom, the expense list. Personas come from 38 real quotes (app-store reviews, Trustpilot, Mumsnet, Splitwise help centre). "
+          "Key insight: in the market leader anyone can edit anything, and users complain of expenses 'inadvertently edited and removed by any member'. "
           "That already pushed security-relevant requirements into SR-A, before any attacker thinking.")
-text(s, 0.5, 1.45, 12.3, 0.5, "Groups (flatmates, trips) record expenses → SplitSafe computes balances and \"[A] owes [B] 12.50\". Roles: guest, member, group organizer.", size=16, color=GREY)
-card(s, 0.5, 2.1, 4.0, 2.4, "P1 Yasmine · treasurer (primary)", ["Records 30–60 bills a month", "\"I checked it in a spreadsheet and they were wrong\"", "→ exact money, balance breakdown, no daily cap"])
-card(s, 4.67, 2.1, 4.0, 2.4, "P2 Karim · trip organizer", ["One invite link for 6 friends", "\"erased all of the data from a weeklong trip\"", "→ invitation control, no lost records, settle-up plan"])
-card(s, 8.84, 2.1, 4.0, 2.4, "P3 Leila · cautious member", ["Rarely records, checks a lot", "\"edited and removed by any member of the group\"", "→ who-changed-what notices, visible audit trail, privacy"], accent=RED)
-text(s, 0.5, 4.75, 12.3, 0.4, "Security-relevant SR-A changes already driven by users", size=16, color=NAVY, bold_first=True)
-table(s, 0.5, 5.2, 12.3, [
+card(s, 0.5, 1.5, 2.55, 2.75, "P1 Yasmine", ["Household treasurer (primary)", "\"I checked it in a spreadsheet and they were wrong\"", "→ exact money, breakdown"], size=12)
+card(s, 3.2, 1.5, 2.55, 2.75, "P2 Karim", ["Trip organizer", "\"erased all of the data from a weeklong trip\"", "→ invite control, no lost data"], size=12)
+card(s, 5.9, 1.5, 2.55, 2.75, "P3 Leila", ["Cautious member", "\"edited and removed by any member of the group\"", "→ who-changed-what, audit"], accent=RED, size=12)
+shotpic(s, "evidence/demo/02-group-page.png", 8.7, 1.5, 4.15, "The app: a group page (demo recording)")
+text(s, 0.5, 4.45, 8.0, 0.4, "Security-relevant SR-A changes already driven by users", size=15, color=NAVY, bold_first=True)
+table(s, 0.5, 4.9, 8.0, [
     ["Req.", "SR-A (persona-informed)", "From"],
-    ["FR-18 / FR-19", "Notification names the actor and old/new amount; audit trail visible to every member", "P3 (Q8, Q12)"],
-    ["FR-22", "Only the recorder or organizer may delete a settlement payment", "P3 (Q24: \"mark stuff as paid by mistake\")"],
-    ["FR-04 · NFR-19", "Invitations expire (7 days) and can be revoked · data minimisation, no third-party sharing", "P2 · P3 (Q25)"],
-], [1.6, 7.6, 3.1], size=12)
+    ["FR-18 / FR-19", "Notification names the actor and amount; audit trail visible to all", "P3 (Q8, Q12)"],
+    ["FR-22", "Only recorder or organizer may delete a settlement payment", "P3 (Q24)"],
+    ["FR-04 · NFR-19", "Invitations expire and can be revoked · data minimisation", "P2 · P3 (Q25)"],
+], [1.4, 5.2, 1.4], size=11)
+shotpic(s, "evidence/demo/03-notification.png", 8.7, 4.45, 4.15, "Bob is told who changed what (FR-18)")
 
 # 3 ---------------------------------------------------------------- attackers
 s = slide("Thinking like an attacker changed the picture", "2 · From user personas to attacker personas",
@@ -211,88 +236,108 @@ card(s, 9.7, 1.45, 3.2, 5.6, "Boundaries", [
     "TB-06 operator → server: secret, npm packages",
 ], size=12)
 
+# 6b ---------------------------------------------------------------- sequence diagrams
+s = slide("Sequence diagrams showed the exact attack points", "3 · Diagrams → trust boundaries and attack points",
+          "(1 min) The DFD shows where data crosses a boundary; the sequence diagrams show WHEN in a request the attacker gets a chance. "
+          "Left: AP2 controls the ID in the URL, so the check must happen after the session and before any data is read, in one place. "
+          "Right: the browser attaches the cookie to a forged request automatically, and since same host + different port counts as same site, SameSite=Lax is not enough; only a token the attacker cannot read stops it.")
+pic(s, "design/seq-authz.png", 0.4, 1.45, w=6.6)
+pic(s, "design/seq-csrf.png", 7.2, 1.45, w=5.7)
+box(s, 0.4, 6.0, 6.6, 1.0, fill=RGBColor(0xFD, 0xED, 0xEC))
+text(s, 0.55, 6.05, 6.4, 0.9, ["Attack point: the ID comes from the attacker (T-04, T-10)", "→ one central check, deny by default, 404 = no existence leak"], size=12, color=RED)
+box(s, 7.2, 6.0, 5.7, 1.0, fill=RGBColor(0xFD, 0xED, 0xEC))
+text(s, 7.35, 6.05, 5.5, 0.9, ["Attack point: cookie sent automatically (T-05)", "→ synchronizer token on every POST, even multipart"], size=12, color=RED)
+
 # 7 ---------------------------------------------------------------- architecture
-s = slide("From requirements to a layered request pipeline", "4 · Secure architecture and design",
-          "(1 min) Every request passes the same chain, each step answering one requirement or threat. The two decisions that matter most: "
-          "1) a central authorization service, because AP2 is an insider and a check forgotten in one route is an IDOR; 2) server-side sessions with CSRF tokens instead of a JWT in the browser, because logout and password reset must be able to kill a stolen session.")
-pic(s, "design/pipeline.png", 0.5, 1.5, w=12.3)
-card(s, 0.5, 3.4, 6.05, 3.5, "Decision 1 · central authorization service", [
-    "Every route gets data only through src/authz.js",
-    "Non-member and missing ID → same 404 (no existence leak)",
-    "Exception during a check → request denied (fail closed)",
-    "Why: one place to audit and test; addresses T-04, T-10, AP2",
-    "Rejected: per-route checks (easy to forget), row-level security (not in SQLite)",
-], size=13)
-card(s, 6.75, 3.4, 6.05, 3.5, "Decision 2 · server-side sessions + CSRF token", [
-    "Opaque cookie (HttpOnly, SameSite=Lax), session row in SQLite",
-    "Regenerated at login, destroyed at logout, 30 min / 12 h",
-    "Synchronizer token on every POST, even multipart",
-    "Why: revocable sessions (FR-02, FR-20, FR-27); addresses T-02, T-05, AP1",
-    "Rejected: JWT in localStorage (cannot be revoked, readable by XSS)",
-], size=13)
+s = slide("From requirements to a secure architecture", "4 · Secure architecture and design",
+          "(1 min) Every request passes the same chain, each step answering one requirement or threat; data stores are reachable only through prepared statements. "
+          "The two decisions that matter most: 1) a central authorization service, because AP2 is an insider and a check forgotten in one route is an IDOR; "
+          "2) server-side sessions with CSRF tokens instead of a JWT in the browser, because logout and password reset must be able to kill a stolen session. "
+          "How it evolved: the first design had per-route checks; the D3 attacker work moved them into one service, and STRIDE added the upload rules and the secret check.")
+pic(s, "design/architecture.png", 0.5, 1.45, w=12.3)
+card(s, 0.5, 4.85, 6.05, 2.2, "Decision 1 · central authorization service", [
+    "Every route gets data only through src/authz.js; missing ID and non-member → same 404; error → deny",
+    "Why: one place to audit and test (T-04, T-10, AP2) · Rejected: per-route checks",
+], size=12)
+card(s, 6.75, 4.85, 6.05, 2.2, "Decision 2 · server-side sessions + CSRF token", [
+    "Opaque HttpOnly cookie, regenerated at login, destroyed at logout, 30 min / 12 h",
+    "Why: revocable (FR-02, FR-20, FR-27), not readable by XSS · Rejected: JWT in localStorage",
+], size=12)
 
 # 8 ---------------------------------------------------------------- SI1
 x = run2[("xss", "stored payload viewed by another member")]
 u = lambda k: run2[("upload", k)]["status"]  # noqa: E731
-s = slide("SI1 · Inputs and outputs: five real attacks, five blocked", "5 · Secure implementation and hardening",
-          "(1 min 15) These attacks were run with a real browser against the local app (scripts/d6-attacks.mjs), then re-run as the retest. "
-          "Show the XSS screenshot: Bob opens the page and sees the payload as text, zero alerts. Show the allow-list snippet: zod drops createdBy and groupId, so mass assignment changes nothing. "
-          "Honest note: the app was designed safe, so the reports say 'already safe because…' with file and line. Testing did find one real bug (a 500 on invalid expense input), fixed before release.")
-table(s, 0.5, 1.5, 6.9, [
-    ["Attack (D6)", "Result", "Why it failed"],
-    ["SQL injection ' OR '1'='1", f"{run2[('sqli','login bypass attempt')]['status']}, stored as text", "Prepared statements only (NFR-26)"],
-    ["Mass assignment createdBy=…", "Ignored, creator = Carol", "zod allow-list (NFR-27)"],
+s = slide("SI1 · Inputs and outputs: real attacks, all blocked", "5 · Secure implementation and hardening",
+          "(1 min 15) These attacks were run with a real browser against the local app (D6 script, then a retest, and again in the demo video). "
+          "Screenshots: the XSS payload is shown as text with zero alerts; the attacker page's forged delete gets 403; the HTML file renamed .png is rejected from its bytes. "
+          "The allow-list snippet is why mass assignment changed nothing. Honest note: the app was designed safe, so the reports say 'already safe because…' with file and line; testing did find one real bug (a 500 on invalid input), fixed before release.")
+table(s, 0.5, 1.5, 6.4, [
+    ["Attack", "Result", "Control (req.)"],
+    ["SQL injection ' OR '1'='1", f"{run2[('sqli','login bypass attempt')]['status']}, stored as text", "Prepared statements (NFR-26)"],
+    ["Mass assignment createdBy=…", "Ignored", "zod allow-list (NFR-27)"],
     ["Stored XSS <script>", f"{x['dialogs']} alerts, escaped", "EJS <%= %> + CSP (NFR-25)"],
     ["Upload HTML as .png / 3 MB", f"{u('htmlAsPng')} / {u('tooBig')}", "Magic bytes, 2 MB (FR-28)"],
-    ["CSRF from another port", f"{run2[('csrf','cross-origin auto-submitting form')]['status']}, expense kept", "Synchronizer token (NFR-23)"],
-], [2.5, 2.0, 2.4], size=12)
-code(s, 0.5, 4.6, 6.9, 2.4, "// src/validation.js – explicit allow-list (NFR-27)\nexpense: z.object({\n  description: z.string().trim().min(1).max(500),\n  amount, payerId: uuid, participants: idList,\n  date: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),\n}),  // unknown keys (createdBy, groupId…) are dropped", size=12)
-pic(s, "evidence/d6/run2-2.3-xss.png", 7.65, 1.5, w=5.2)
+    ["CSRF from another port", f"{run2[('csrf','cross-origin auto-submitting form')]['status']}, expense kept", "CSRF token (NFR-23)"],
+], [2.4, 1.7, 2.3], size=11)
+code(s, 0.5, 4.75, 6.4, 2.25, "// src/validation.js – explicit allow-list (NFR-27)\nexpense: z.object({\n  description: z.string().trim().min(1).max(500),\n  amount, payerId: uuid, participants: idList,\n  date: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),\n}),  // unknown keys (createdBy, groupId…) are dropped", size=11)
+shotpic(s, "evidence/demo/06-xss-escaped.png", 7.15, 1.5, 2.8, "XSS shown as text")
+shotpic(s, "evidence/demo/07-csrf-attacker-page.png", 10.1, 1.5, 2.8, "Attacker page (port 4000)")
+shotpic(s, "evidence/demo/08-csrf-blocked.png", 7.15, 3.5, 2.8, "Forged delete → 403")
+shotpic(s, "evidence/demo/09-upload-rejected.png", 10.1, 3.5, 2.8, "HTML as .png → 400")
+card(s, 7.15, 5.6, 5.75, 1.4, "Mass assignment (D6 retest)", ["Hidden fields createdBy, groupId, amount_cents, role sent by Carol: all ignored; creator stays Carol"], accent=RED, size=11)
 
 # 9 ---------------------------------------------------------------- SI2
 s = slide("SI2 · Authentication against the credential stuffer", "5 · Secure implementation and hardening",
-          "(1 min) Each control maps to AP1's behaviour: automation is slowed by the per-IP limit and lockout, reused passwords are blocked by the common-password list, a leaked database is protected by Argon2id, and enumeration is prevented by identical responses. "
-          "Self-audit (D7): no secret in Git history, session ID changes at login, logout kills the server session; no JWT or OAuth to get wrong. Biggest remaining gap: no MFA.")
-table(s, 0.5, 1.5, 7.4, [
-    ["Control", "Implementation", "Req. / threat"],
-    ["Password storage", "Argon2id (Node crypto.argon2), 19 MiB, t=2, p=1, random salt", "NFR-07 / T-01"],
-    ["Throttling", "10 tries / IP / 15 min on login, register, reset, invite", "NFR-20 / T-01"],
-    ["Lockout", "5 failures → 15 min; owner emailed; reset unlocks", "NFR-20 / T-16"],
-    ["No enumeration", "Same page for unknown email / wrong password / reset", "FR-01, FR-20 / T-11"],
-    ["Sessions", "Regenerate at login, destroy at logout, 30 min / 12 h", "FR-02 / T-02"],
-    ["Reset", "256-bit token, hash stored, 30 min, single use, ends sessions", "FR-20 / T-03"],
-], [1.6, 4.2, 1.6], size=12)
-code(s, 8.1, 1.5, 4.75, 2.6, "// src/routes/auth.js – POST /login\nreq.session.regenerate((err) => {\n  req.session.userId = user.id;\n  req.session.createdAt = Date.now();\n  secEvent(logger, req, 'login_success');\n  req.session.save(() =>\n    res.redirect(returnTo));\n});", size=12)
-card(s, 8.1, 4.3, 4.75, 2.7, "D7 self-audit (checked in code and Git)", [
+          "(1 min) Walk the sequence diagram: per-IP limit first, then a lookup with a bound parameter; unknown email still runs a dummy Argon2id check so timing does not leak; the 5th failure locks the account and emails the owner; success regenerates the session ID. "
+          "Screenshots from the demo: the same generic message for every failure, and the lockout email. Self-audit (D7): no secret in Git, ID changes at login, logout kills the server session. Biggest remaining gap: no MFA.")
+pic(s, "design/seq-login.png", 0.4, 1.4, h=5.65)
+table(s, 5.25, 1.5, 4.0, [
+    ["Control", "Implementation"],
+    ["Storage", "Argon2id, 19 MiB, t=2, p=1, salt (NFR-07)"],
+    ["Throttling", "10 / IP / 15 min (NFR-20)"],
+    ["Lockout", "5 failures → 15 min + email"],
+    ["Enumeration", "same page + dummy hash (FR-01)"],
+    ["Sessions", "regenerate / destroy, 30 min / 12 h"],
+    ["Reset", "256-bit, hashed, 30 min, single use"],
+], [1.15, 2.85], size=11)
+card(s, 5.25, 4.55, 4.0, 2.45, "D7 self-audit (code + Git)", [
     "Secret in Git history: No",
-    "Session ID predictable / unchanged at login: No",
+    "Session ID unchanged at login: No",
     "Logout only client-side: No",
-    "JWT / refresh / OAuth pitfalls: N/A (not used)",
+    "JWT / OAuth pitfalls: N/A",
     "Top fix: TOTP MFA",
-], accent=GREEN, size=13)
+], accent=GREEN, size=12)
+shotpic(s, "evidence/demo/11-login-generic-error.png", 9.5, 1.5, 3.35, "Every failure: same message")
+shotpic(s, "evidence/demo/13-lockout-email.png", 9.5, 4.0, 3.35, "Lockout email after the 5th failure")
 
 # 10 ---------------------------------------------------------------- SI3
 s = slide("SI3 · Authorization, secrets, dependencies, logging, CI", "5 · Secure implementation and hardening",
-          "(1 min 15) Authorization: the permission matrix from the design was turned into 70 automated tests, 14 actions × 5 roles; I also mutated the code (removed the creator check) and the tests failed, so they really test something. "
-          "Secrets in .env only; dependencies pinned with a lock file and audited (0 vulnerabilities); security events as JSON without secrets; CI runs tests, the coverage threshold and npm audit with a read-only token.")
+          "(1 min 15) Authorization: the permission matrix from the design became 70 automated tests, 14 actions × 5 roles; removing the creator check made tests fail, so they really test something. Screenshots: Bob gets 403 on Alice's expense and 404 on Dave's group; the audit trail and the security log record it. "
+          "Secrets only in .env; dependencies pinned and audited (0 vulnerabilities); CI runs tests, the coverage gate and npm audit with a read-only token.")
 table(s, 0.5, 1.5, 6.4, [
     ["Action", "Anon", "Outsider", "Member", "Creator", "Organizer"],
     ["View group", "login", "404", "200", "200", "200"],
-    ["Edit / delete expense E", "login", "404", "403", "302 ✓", "302 ✓"],
-    ["Delete settlement", "login", "404", "403", "302 ✓", "302 ✓"],
-    ["Create / revoke invite", "login", "404", "403", "403", "302 ✓"],
-    ["Remove member", "login", "404", "403", "403", "302 ✓"],
+    ["Edit / delete expense", "login", "404", "403", "✓", "✓"],
+    ["Delete settlement", "login", "404", "403", "✓", "✓"],
+    ["Create / revoke invite", "login", "404", "403", "403", "✓"],
+    ["Remove member", "login", "404", "403", "403", "✓"],
 ], [2.1, 0.8, 0.9, 0.85, 0.85, 0.9], size=11)
-text(s, 0.5, 3.45, 6.4, 0.5, "70 matrix tests + 74 other tests = 144 passing · money.js 100 % line coverage", size=13, color=GREEN, bold_first=True)
-code(s, 0.5, 4.0, 6.4, 3.0, "// src/authz.js – deny by default\nmember(req, gid) {\n  const m = membershipStmt.get(gid, req.session.userId);\n  if (!m) deny(req, 'group', gid); // logs + 404\n  return { group: …, isOrganizer: m.role === 'organizer' };\n},", size=12)
-card(s, 7.15, 1.5, 5.7, 2.3, "Secrets & dependencies", [
+text(s, 0.5, 3.45, 6.4, 0.4, "70 matrix tests + 74 others = 144 passing · money.js 100 % lines", size=13, color=GREEN, bold_first=True)
+card(s, 0.5, 3.95, 3.1, 3.05, "Secrets & dependencies", [
     "SESSION_SECRET only in git-ignored .env; start refused if < 256 bits (NFR-30)",
-    "package-lock.json + npm audit: 0 vulnerabilities (NFR-29)",
-    "DB file mode 600; server bound to 127.0.0.1",
-], size=12)
-card(s, 7.15, 3.95, 5.7, 1.55, "Monitoring & logging (NFR-21)", ["JSON events: login, lockout, access_denied, csrf_rejected, export…", "Never passwords, tokens or session IDs"], size=12)
-code(s, 7.15, 5.6, 5.7, 0.75, '{"event":"access_denied","userId":"69ea…","ip":"127.0.0.1",\n "what":"group","id":"1\' OR \'1\'=\'1"}', size=10)
-text(s, 7.15, 6.45, 5.7, 0.6, "CI (.github/workflows/ci.yml): npm ci --ignore-scripts → tests + 90 % coverage gate → npm audit; token permissions: contents: read", size=12, color=GREY)
+    "Lock file + npm audit: 0 vulnerabilities (NFR-29)",
+    "DB file mode 600",
+], size=11)
+card(s, 3.8, 3.95, 3.1, 3.05, "Logging & CI", [
+    "JSON events: login, lockout, access_denied, csrf_rejected (NFR-21)",
+    "Never passwords, tokens, session IDs",
+    "CI: npm ci → tests + coverage gate → npm audit; permissions: read",
+], size=11)
+shotpic(s, "evidence/demo/04-edit-forbidden.png", 7.15, 1.5, 2.8, "Bob edits Alice's expense → 403")
+shotpic(s, "evidence/demo/05-idor-404.png", 10.1, 1.5, 2.8, "Bob opens Dave's group → 404")
+shotpic(s, "evidence/demo/10-audit-trail.png", 7.15, 3.5, 2.8, "Append-only audit trail")
+shotpic(s, "evidence/demo/14-security-log.png", 10.1, 3.5, 2.8, "Security log (real, from demo)")
+code(s, 7.15, 5.5, 5.75, 1.5, "// src/authz.js – deny by default\nconst m = membershipStmt.get(gid, req.session.userId);\nif (!m) deny(req, 'group', gid); // logs + 404", size=11)
 
 # 11 ---------------------------------------------------------------- conclusion
 s = slide("Conclusion: what changed, what is still open", "6 · Conclusion",
@@ -316,18 +361,22 @@ card(s, 6.85, 1.5, 6.0, 5.4, "Remaining limitations", [
 ], accent=RED, size=14)
 
 # 12 ---------------------------------------------------------------- demo
-s = slide("Demo: normal use, then the attacks", "Demo video",
-          "(remaining time) Play the demo video, recorded with the script in DEMO_SCRIPT.md.")
-table(s, 0.5, 1.6, 12.3, [
-    ["#", "What the video shows", "Expected system response"],
-    ["1", "Alice logs in, adds an expense with a receipt, Bob sees the notification and balances update", "Balances '[A] owes [B]', notification names Alice and the amount"],
-    ["2", "Carol (member) edits Alice's expense URL / Bob changes the group ID in the address bar", "403 'Not allowed' / generic 404"],
-    ["3", "Stored XSS description, then Bob opens the group", "Payload shown as text, no alert"],
-    ["4", "Attacker page on another port auto-submits a delete", "403 'Request blocked', expense still there"],
-    ["5", "Upload an HTML file renamed .png", "400 'Upload rejected'"],
-    ["6", "Six wrong passwords, then the right one", "Generic error, account locked, lockout email in outbox"],
-    ["7", "Audit trail page; security log in the terminal", "Every change and every denial recorded"],
-], [0.5, 6.4, 5.4], size=13)
+s = slide("Demo: normal use, then the attacks", "Demo video (2 min, recorded against the local app)",
+          "(remaining time) Play the embedded video (click it in slide-show mode). File: evidence/demo/splitsafe-demo.mp4. It was recorded by a scripted real browser (app/scripts/record-demo.mjs) against the local app with fake data; captions explain each step.")
+mv = s.shapes.add_movie(os.path.join(ROOT, "evidence", "demo", "splitsafe-demo.mp4"), Inches(0.5), Inches(1.5), Inches(7.6), Inches(4.275),
+                        poster_frame_image=os.path.join(ROOT, "evidence", "demo", "poster.png"), mime_type="video/mp4")
+text(s, 0.5, 5.85, 7.6, 0.8, ["▶ Click the video to play (PowerPoint / LibreOffice slide show).", "File: evidence/demo/splitsafe-demo.mp4"], size=12, color=GREY)
+table(s, 8.35, 1.5, 4.5, [
+    ["#", "Scene → system response"],
+    ["1", "Add expense + receipt → balances, notification"],
+    ["2", "Edit other's expense / other group → 403 / 404"],
+    ["3", "Stored XSS → shown as text, 0 alerts"],
+    ["4", "CSRF from port 4000 → 403, data kept"],
+    ["5", "HTML renamed .png → 400"],
+    ["6", "Audit trail → every change recorded"],
+    ["7", "5 wrong passwords → lockout + email"],
+    ["+", "Security log written during the demo"],
+], [0.4, 4.1], size=12)
 
 prs.save(OUT)
 print("saved", OUT, len(prs.slides), "slides")

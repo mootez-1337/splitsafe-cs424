@@ -1,0 +1,18 @@
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam backgroundColor transparent
+skinparam ArrowColor #1F3A5F
+skinparam sequence {
+  ParticipantBackgroundColor #D6EAF8
+  ParticipantBorderColor #1F3A5F
+  ActorBackgroundColor #FDEBD0
+  ActorBorderColor #B3261E
+  LifeLineBorderColor #8899AA
+  GroupBorderColor #8899AA
+  DividerBackgroundColor #F2F4F7
+}
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #C9A227
+hide footbox
