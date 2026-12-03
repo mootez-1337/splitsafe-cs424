@@ -11,3 +11,7 @@ __pycache__/
 app/data/
 .venv/
 evidence/demo/*.webm
+
+# personal notes, kept local only
+TODO_FOR_ME.md
+CLAUDE_CODE_PROMPT_SplitSafe_CS424.md
