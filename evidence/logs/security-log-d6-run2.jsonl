@@ -1,0 +1,9 @@
+{"level":30,"time":1796330212819,"type":"security","event":"login_failed","userId":null,"ip":"127.0.0.1","reason":"unknown_email"}
+{"level":30,"time":1796330213721,"type":"security","event":"login_success","userId":"69ea01fe-46f8-454e-8324-c72d83a55a27","ip":"127.0.0.1"}
+{"level":30,"time":1796330214295,"type":"security","event":"access_denied","userId":"69ea01fe-46f8-454e-8324-c72d83a55a27","ip":"127.0.0.1","what":"group","id":"1' OR '1'='1"}
+{"level":30,"time":1796330215192,"type":"security","event":"login_success","userId":"c5087d75-3d8b-466d-aa96-72ad42e28a9c","ip":"127.0.0.1"}
+{"level":30,"time":1796330216674,"type":"security","event":"login_success","userId":"69ea01fe-46f8-454e-8324-c72d83a55a27","ip":"127.0.0.1"}
+{"level":30,"time":1796330217688,"type":"security","event":"login_success","userId":"f4986dc1-be6d-45d1-b653-d22f6c492a23","ip":"127.0.0.1"}
+{"level":30,"time":1796330218802,"type":"security","event":"login_success","userId":"69ea01fe-46f8-454e-8324-c72d83a55a27","ip":"127.0.0.1"}
+{"level":30,"time":1796330221566,"type":"security","event":"login_success","userId":"69ea01fe-46f8-454e-8324-c72d83a55a27","ip":"127.0.0.1"}
+{"level":40,"time":1796330221725,"type":"security","event":"csrf_rejected","ip":"127.0.0.1","path":"/expenses/c9183b53-b9e7-4f2c-a896-dff07bde91b5/delete"}
