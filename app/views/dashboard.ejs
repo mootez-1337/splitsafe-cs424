@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+<h1>My groups</h1>
+<p class="summary">Overall:
+  <% if (total > 0) { %>you are owed <strong><%= formatCents(total) %></strong>
+  <% } else if (total < 0) { %>you owe <strong><%= formatCents(-total) %></strong>
+  <% } else { %>you are settled up<% } %>
+</p>
+<% if (!groups.length) { %><p>You are not in any group yet.</p><% } %>
+<table class="list">
+  <thead><tr><th>Group</th><th>Role</th><th>My balance</th></tr></thead>
+  <tbody>
+  <% groups.forEach(function (g) { %>
+    <tr>
+      <td><a href="/groups/<%= g.id %>"><%= g.name %></a></td>
+      <td><%= g.role %></td>
+      <td class="<%= g.balanceCents < 0 ? 'neg' : 'pos' %>"><%= g.balanceCents < 0 ? 'you owe ' + formatCents(-g.balanceCents) : (g.balanceCents > 0 ? 'you are owed ' + formatCents(g.balanceCents) : 'settled') %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<p><a class="button" href="/groups/new">New group</a></p>
+<%- include('partials/footer') %>

@@ -8,3 +8,4 @@ uploads/
 __pycache__/
 ~$*
 .~lock*
+app/data/

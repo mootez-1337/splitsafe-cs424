@@ -1,0 +1,7 @@
+<%- include('partials/header') %>
+<h1>Join "<%= groupName %>"?</h1>
+<form method="post" action="/invite/<%= token %>">
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+  <button>Join group</button>
+</form>
+<%- include('partials/footer') %>

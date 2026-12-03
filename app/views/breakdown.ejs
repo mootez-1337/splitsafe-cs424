@@ -1,0 +1,15 @@
+<%- include('partials/header') %>
+<h1><%= title %></h1>
+<table class="list">
+  <thead><tr><th>Date</th><th>Item</th><th>Effect on my balance</th></tr></thead>
+  <tbody>
+  <% b.lines.forEach(function (l) { %>
+    <tr><td><%= l.date %></td><td><%= l.kind === 'expense' ? 'Expense: ' : '' %><%= l.label %></td>
+      <td class="<%= l.effectCents < 0 ? 'neg' : 'pos' %>"><%= (l.effectCents > 0 ? '+' : '') + formatCents(l.effectCents) %></td></tr>
+  <% }) %>
+  </tbody>
+  <tfoot><tr><th colspan="2">My net balance</th><th><%= formatCents(b.totalCents) %></th></tr></tfoot>
+</table>
+<p class="muted">Positive: the group owes you. Negative: you owe the group.</p>
+<p><a href="/groups/<%= m.group.id %>">Back to the group</a></p>
+<%- include('partials/footer') %>

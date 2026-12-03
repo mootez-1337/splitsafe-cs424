@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<h1><%= title %></h1>
+<%- include('partials/errors') %>
+<% var chosen = [].concat(values.participants || members.map(function (u) { return u.id; })); %>
+<form method="post" enctype="multipart/form-data" class="card"
+      action="<%= expense ? '/expenses/' + expense.id : '/groups/' + gid + '/expenses' %>">
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+  <% if (expense) { %><input type="hidden" name="version" value="<%= expense.version %>"><% } %>
+  <label>Description <input name="description" maxlength="500" required value="<%= values.description || '' %>"></label>
+  <label>Amount <input name="amount" inputmode="decimal" placeholder="0.00" required value="<%= values.amount || '' %>"></label>
+  <label>Date <input type="date" name="date" required value="<%= values.date || '' %>"></label>
+  <label>Paid by
+    <select name="payerId">
+      <% members.forEach(function (u) { %><option value="<%= u.id %>" <%= values.payerId === u.id ? 'selected' : '' %>><%= u.display_name %></option><% }) %>
+    </select>
+  </label>
+  <fieldset><legend>Split equally between</legend>
+    <% members.forEach(function (u) { %>
+      <label class="check"><input type="checkbox" name="participants" value="<%= u.id %>" <%= chosen.indexOf(u.id) >= 0 ? 'checked' : '' %>> <%= u.display_name %></label>
+    <% }) %>
+  </fieldset>
+  <label>Receipt (optional, PNG or JPEG, max 2 MB) <input type="file" name="receipt" accept="image/png,image/jpeg"></label>
+  <button>Save expense</button>
+</form>
+<p><a href="/groups/<%= gid %>">Back to the group</a></p>
+<%- include('partials/footer') %>

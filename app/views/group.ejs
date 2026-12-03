@@ -1,0 +1,136 @@
+<%- include('partials/header') %>
+<h1><%= m.group.name %></h1>
+<p class="actions">
+  <a class="button" href="/groups/<%= m.group.id %>/expenses/new">Add expense</a>
+  <a href="/groups/<%= m.group.id %>/breakdown">My balance breakdown</a> ·
+  <a href="/groups/<%= m.group.id %>/audit">Audit trail</a> ·
+  <a href="/groups/<%= m.group.id %>/export.csv">Export CSV</a>
+</p>
+
+<section>
+  <h2>Who owes whom</h2>
+  <% if (!transfers.length) { %><p>Everyone is settled up.</p><% } %>
+  <ul class="owes">
+  <% transfers.forEach(function (t) { %>
+    <li><strong><%= t.fromName %></strong> owes <strong><%= t.toName %></strong> <%= formatCents(t.amountCents) %></li>
+  <% }) %>
+  </ul>
+</section>
+
+<section>
+  <h2>Members</h2>
+  <table class="list">
+    <thead><tr><th>Member</th><th>Role</th><th>Net balance</th><th></th></tr></thead>
+    <tbody>
+    <% members.forEach(function (u) { %>
+      <tr>
+        <td><%= u.display_name %><%= u.id === me ? ' (you)' : '' %></td>
+        <td><%= u.role %></td>
+        <td class="<%= u.balanceCents < 0 ? 'neg' : 'pos' %>"><%= formatCents(u.balanceCents) %></td>
+        <td>
+          <% if (m.isOrganizer && u.role !== 'organizer') { %>
+            <form method="post" action="/groups/<%= m.group.id %>/members/<%= u.id %>/remove" class="inline">
+              <input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="link">Remove</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <form method="post" action="/groups/<%= m.group.id %>/leave" class="inline">
+    <input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="link">Leave this group</button>
+  </form>
+</section>
+
+<section>
+  <h2>Record a payment</h2>
+  <form method="post" action="/groups/<%= m.group.id %>/settlements" class="row">
+    <input type="hidden" name="_csrf" value="<%= csrf() %>">
+    <select name="direction"><option value="paid">I paid</option><option value="received">I received from</option></select>
+    <select name="otherUserId">
+      <% members.filter(function (u) { return u.id !== me; }).forEach(function (u) { %><option value="<%= u.id %>"><%= u.display_name %></option><% }) %>
+    </select>
+    <input name="amount" inputmode="decimal" placeholder="0.00" required size="8">
+    <button>Record payment</button>
+  </form>
+</section>
+
+<section>
+  <h2>Expenses</h2>
+  <% if (!expenses.length) { %><p>No expenses yet.</p><% } %>
+  <table class="list">
+    <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Paid by</th><th>Split between</th><th></th></tr></thead>
+    <tbody>
+    <% expenses.forEach(function (e) { %>
+      <tr>
+        <td><%= e.expense_date %></td>
+        <td><%= e.description %><% if (e.receipt_file) { %> · <a href="/expenses/<%= e.id %>/receipt">receipt</a><% } %></td>
+        <td><%= formatCents(e.amount_cents) %></td>
+        <td><%= e.payer_name %></td>
+        <td><%= e.shares.map(function (s) { return who.get(s.userId) + ' ' + formatCents(s.shareCents); }).join(', ') %></td>
+        <td>
+          <% if (e.created_by === me || m.isOrganizer) { %>
+            <a href="/expenses/<%= e.id %>/edit">Edit</a>
+            <form method="post" action="/expenses/<%= e.id %>/delete" class="inline">
+              <input type="hidden" name="_csrf" value="<%= csrf() %>"><input type="hidden" name="version" value="<%= e.version %>">
+              <button class="link">Delete</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Payments</h2>
+  <% if (!settlements.length) { %><p>No payments recorded.</p><% } %>
+  <ul>
+  <% settlements.forEach(function (s) { %>
+    <li><%= s.date %>: <%= s.from_name %> paid <%= s.to_name %> <%= formatCents(s.amount_cents) %>
+      <% if (s.recorded_by === me || s.to_user === me || m.isOrganizer) { %>
+        <form method="post" action="/settlements/<%= s.id %>/delete" class="inline">
+          <input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="link">Delete</button>
+        </form>
+      <% } %>
+    </li>
+  <% }) %>
+  </ul>
+</section>
+
+<% if (m.isOrganizer) { %>
+<section>
+  <h2>Invitations</h2>
+  <% if (newInviteLink) { %>
+    <p class="notice">New invitation link (shown only once, valid 7 days, up to 10 uses):<br><code><%= newInviteLink %></code></p>
+  <% } %>
+  <form method="post" action="/groups/<%= m.group.id %>/invitations" class="row">
+    <input type="hidden" name="_csrf" value="<%= csrf() %>"><input type="hidden" name="kind" value="link">
+    <button>Create shareable link</button>
+  </form>
+  <form method="post" action="/groups/<%= m.group.id %>/invitations" class="row">
+    <input type="hidden" name="_csrf" value="<%= csrf() %>"><input type="hidden" name="kind" value="email">
+    <input type="email" name="email" placeholder="friend@example.com" required>
+    <button>Send email invitation</button>
+  </form>
+  <table class="list">
+    <thead><tr><th>Type</th><th>Uses</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% invitations.forEach(function (i) { var active = !i.revoked_at && i.expires_at > Date.now() && i.uses < i.max_uses; %>
+      <tr>
+        <td><%= i.kind === 'email' ? 'Email to ' + i.email : 'Shareable link' %></td>
+        <td><%= i.uses %> / <%= i.max_uses %></td>
+        <td><%= i.revoked_at ? 'revoked' : (i.expires_at < Date.now() ? 'expired' : (i.uses >= i.max_uses ? 'used up' : 'active until ' + new Date(i.expires_at).toISOString().slice(0, 10))) %></td>
+        <td><% if (active) { %>
+          <form method="post" action="/groups/<%= m.group.id %>/invitations/<%= i.id %>/revoke" class="inline">
+            <input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="link">Revoke</button>
+          </form><% } %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+<% } %>
+<%- include('partials/footer') %>

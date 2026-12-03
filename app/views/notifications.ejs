@@ -1,0 +1,10 @@
+<%- include('partials/header') %>
+<h1>Notifications</h1>
+<form method="post" action="/notifications/read"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button>Mark all as read</button></form>
+<ul class="notes">
+<% items.forEach(function (n) { %>
+  <li class="<%= n.read_at ? '' : 'unread' %>"><span class="muted"><%= new Date(n.created_at).toISOString().slice(0, 16).replace('T', ' ') %> · <%= n.group_name %></span><br><%= n.message %></li>
+<% }) %>
+</ul>
+<% if (!items.length) { %><p>No notifications.</p><% } %>
+<%- include('partials/footer') %>

@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2433;background:#f6f7f9}
+.top{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:#1f3a5f;color:#fff}
+.top a,.top .link{color:#fff}
+.brand{font-weight:700;font-size:1.2rem;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.badge{background:#e4572e;border-radius:1em;padding:0 .45em;font-size:.8em}
+main{max-width:960px;margin:0 auto;padding:1rem}
+section{margin:1.5rem 0}
+.card{display:flex;flex-direction:column;gap:.75rem;max-width:480px;background:#fff;padding:1rem;border-radius:8px;border:1px solid #dde1e7}
+label{display:flex;flex-direction:column;gap:.25rem}
+label.check{flex-direction:row;align-items:center;gap:.5rem}
+input,select,button{font:inherit;padding:.45rem .6rem;border:1px solid #b8c0cc;border-radius:6px;max-width:100%}
+button,.button{background:#1f3a5f;color:#fff;border:none;cursor:pointer;text-decoration:none;display:inline-block;padding:.45rem .9rem;border-radius:6px}
+button.link{background:none;color:#1f3a5f;padding:0;text-decoration:underline}
+.top button.link{color:#fff}
+form.inline{display:inline}
+form.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
+table.list{width:100%;border-collapse:collapse;background:#fff;display:block;overflow-x:auto}
+table.list th,table.list td{padding:.45rem .6rem;border-bottom:1px solid #e5e8ec;text-align:left;vertical-align:top}
+.neg{color:#b3261e}.pos{color:#1b6e3a}
+.errors{background:#fdecea;border:1px solid #f5c2c0;padding:.5rem 1rem;border-radius:6px;margin-bottom:1rem}
+.notice{background:#eef6ff;border:1px solid #c5dcf5;padding:.75rem;border-radius:6px;word-break:break-all}
+.muted{color:#667085;font-size:.9em}
+.mono{font-family:ui-monospace,monospace;font-size:.85em;word-break:break-all}
+.notes li.unread{font-weight:600}
+fieldset{border:1px solid #dde1e7;border-radius:6px}
+.foot{text-align:center;color:#667085;padding:2rem 1rem;font-size:.9em}
+code{word-break:break-all}

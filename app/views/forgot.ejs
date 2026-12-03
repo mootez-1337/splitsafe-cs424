@@ -1,0 +1,8 @@
+<%- include('partials/header') %>
+<h1>Reset password</h1>
+<form method="post" action="/forgot-password" class="card">
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+  <label>Email <input type="email" name="email" required></label>
+  <button>Send reset link</button>
+</form>
+<%- include('partials/footer') %>

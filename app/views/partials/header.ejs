@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · SplitSafe</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">SplitSafe</a>
+  <nav>
+    <% if (currentUser) { %>
+      <a href="/">My groups</a>
+      <a href="/notifications">Notifications<% if (unread) { %> <span class="badge"><%= unread %></span><% } %></a>
+      <a href="/account/password">Password</a>
+      <span class="who"><%= currentUser.display_name %></span>
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <button class="link">Log out</button>
+      </form>
+    <% } else { %>
+      <a href="/login">Log in</a>
+      <a href="/register">Create account</a>
+    <% } %>
+  </nav>
+</header>
+<main>

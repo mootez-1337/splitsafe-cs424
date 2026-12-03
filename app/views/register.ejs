@@ -1,0 +1,12 @@
+<%- include('partials/header') %>
+<h1>Create account</h1>
+<%- include('partials/errors') %>
+<form method="post" action="/register" class="card">
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+  <label>Display name <input name="displayName" maxlength="50" required value="<%= values.displayName || '' %>"></label>
+  <label>Email <input type="email" name="email" maxlength="254" required value="<%= values.email || '' %>"></label>
+  <label>Password (10 to 128 characters) <input type="password" name="password" minlength="10" maxlength="128" required autocomplete="new-password"></label>
+  <button>Create account</button>
+</form>
+<p>Already registered? <a href="/login">Log in</a>. See the <a href="/privacy">privacy notice</a>.</p>
+<%- include('partials/footer') %>

@@ -1,0 +1,11 @@
+<%- include('partials/header') %>
+<h1>Log in</h1>
+<% if (error) { %><div class="errors" role="alert"><%= error %></div><% } %>
+<form method="post" action="/login" class="card">
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+  <label>Email <input type="email" name="email" required autocomplete="username"></label>
+  <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+  <button>Log in</button>
+</form>
+<p><a href="/forgot-password">Forgot your password?</a> · <a href="/register">Create an account</a></p>
+<%- include('partials/footer') %>

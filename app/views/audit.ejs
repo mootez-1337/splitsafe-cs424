@@ -1,0 +1,19 @@
+<%- include('partials/header') %>
+<h1><%= title %></h1>
+<p>This history cannot be edited or deleted by anyone.</p>
+<table class="list">
+  <thead><tr><th>When (UTC)</th><th>Who</th><th>Action</th><th>Before</th><th>After</th></tr></thead>
+  <tbody>
+  <% entries.forEach(function (a) { %>
+    <tr>
+      <td><%= new Date(a.created_at).toISOString().slice(0, 16).replace('T', ' ') %></td>
+      <td><%= a.actor_name %></td>
+      <td><%= a.action.replace(/_/g, ' ') %></td>
+      <td class="mono"><%= a.old_value || '' %></td>
+      <td class="mono"><%= a.new_value || '' %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<p><a href="/groups/<%= m.group.id %>">Back to the group</a></p>
+<%- include('partials/footer') %>
