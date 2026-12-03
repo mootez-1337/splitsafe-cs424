@@ -1,0 +1,965 @@
+{
+ "evidence": [
+  [
+   "FR-01",
+   "EV-01",
+   "Code",
+   "app/src/routes/auth.js:17",
+   "Registration: zod schema, common-password check, same response for existing email."
+  ],
+  [
+   "FR-01",
+   "EV-02",
+   "Test",
+   "app/test/security.test.js:126",
+   "Responses for new and existing emails are identical."
+  ],
+  [
+   "FR-02",
+   "EV-03",
+   "Code",
+   "app/src/routes/auth.js:71",
+   "Session ID regenerated at login."
+  ],
+  [
+   "FR-02",
+   "EV-04",
+   "Configuration",
+   "app/src/app.js:72",
+   "Cookie flags HttpOnly, SameSite=Lax, Secure in production; 30 min rolling expiry."
+  ],
+  [
+   "FR-02",
+   "EV-05",
+   "Test",
+   "app/test/security.test.js:162",
+   "New cookie at login; session row deleted at logout."
+  ],
+  [
+   "FR-03",
+   "EV-06",
+   "Code",
+   "app/src/routes/groups.js:59",
+   "Group creation with validation and 50-group limit."
+  ],
+  [
+   "FR-04",
+   "EV-07",
+   "Code",
+   "app/src/routes/groups.js:261",
+   "Random token, hash stored, expiry and max uses."
+  ],
+  [
+   "FR-04",
+   "EV-08",
+   "Test",
+   "app/test/security.test.js:241",
+   "Expired and guessed tokens rejected."
+  ],
+  [
+   "FR-05",
+   "EV-09",
+   "Code",
+   "app/src/routes/groups.js:312",
+   "Accept checks token, invited email and capacity."
+  ],
+  [
+   "FR-05",
+   "EV-10",
+   "Test",
+   "app/test/security.test.js:249",
+   "Email invitation refused for another account."
+  ],
+  [
+   "FR-06",
+   "EV-11",
+   "Code",
+   "app/src/security.js:83",
+   "Only relative return paths are accepted."
+  ],
+  [
+   "FR-06",
+   "EV-12",
+   "Test",
+   "app/test/security.test.js:232",
+   "Anonymous visitor prompted to log in and returned to the invitation."
+  ],
+  [
+   "FR-07",
+   "EV-13",
+   "Code",
+   "app/src/routes/groups.js:115",
+   "Add-expense route (member check, validation, transaction)."
+  ],
+  [
+   "FR-08",
+   "EV-14",
+   "Code",
+   "app/src/money.js:25",
+   "Largest-remainder equal split."
+  ],
+  [
+   "FR-08",
+   "EV-15",
+   "Test",
+   "app/test/money.test.js:25",
+   "10.00 / 3 = 3.34 + 3.33 + 3.33."
+  ],
+  [
+   "FR-09",
+   "EV-16",
+   "Code",
+   "app/src/authz.js:52",
+   "Creator-or-organizer check on the server."
+  ],
+  [
+   "FR-09",
+   "EV-17",
+   "Test",
+   "app/test/permissions.test.js:38",
+   "Permission matrix row: member 403, creator/organizer allowed, outsider 404."
+  ],
+  [
+   "FR-10",
+   "EV-18",
+   "Code",
+   "app/src/routes/groups.js:195",
+   "Delete route with ownership, version and former-member checks."
+  ],
+  [
+   "FR-10",
+   "EV-19",
+   "Test",
+   "app/test/permissions.test.js:45",
+   "Permission matrix row for delete."
+  ],
+  [
+   "FR-11",
+   "EV-20",
+   "Code",
+   "app/src/money.js:44",
+   "Balances from expenses and settlement payments."
+  ],
+  [
+   "FR-11",
+   "EV-21",
+   "Test",
+   "app/test/money.test.js:57",
+   "Settlement reduces the balances."
+  ],
+  [
+   "FR-12",
+   "EV-22",
+   "Code",
+   "app/src/repo.js:29",
+   "History ordered by date."
+  ],
+  [
+   "FR-13",
+   "EV-23",
+   "Code",
+   "app/views/group.ejs:21",
+   "Net balance per member on the group page."
+  ],
+  [
+   "FR-14",
+   "EV-24",
+   "Code",
+   "app/src/repo.js:58",
+   "Personal summary across groups."
+  ],
+  [
+   "FR-15",
+   "EV-25",
+   "Code",
+   "app/src/routes/groups.js:336",
+   "Removal only by organizer and only at zero balance."
+  ],
+  [
+   "FR-15",
+   "EV-26",
+   "Test",
+   "app/test/security.test.js:266",
+   "Removal and leaving refused with a balance."
+  ],
+  [
+   "FR-16",
+   "EV-27",
+   "Code",
+   "app/src/routes/groups.js:351",
+   "Leave rules."
+  ],
+  [
+   "FR-16",
+   "EV-28",
+   "Test",
+   "app/test/security.test.js:271",
+   "Organizer leave refused."
+  ],
+  [
+   "FR-17",
+   "EV-29",
+   "Code",
+   "app/src/authz.js:30",
+   "Membership check; 404 for non-members."
+  ],
+  [
+   "FR-17",
+   "EV-30",
+   "Test",
+   "app/test/permissions.test.js:28",
+   "Outsider gets 404; anonymous redirected to login."
+  ],
+  [
+   "FR-17",
+   "EV-31",
+   "Screenshot",
+   "evidence/d6/run2-2.1-sqli-url.png",
+   "Tampered group ID answered with the generic not-found page."
+  ],
+  [
+   "FR-18",
+   "EV-32",
+   "Code",
+   "app/src/repo.js:77",
+   "Notifications to every other active member."
+  ],
+  [
+   "FR-18",
+   "EV-33",
+   "Test",
+   "app/test/security.test.js:280",
+   "Other members notified, the actor is not."
+  ],
+  [
+   "FR-19",
+   "EV-34",
+   "Code",
+   "app/src/db/schema.sql:104",
+   "Append-only audit log enforced by the database."
+  ],
+  [
+   "FR-19",
+   "EV-35",
+   "Test",
+   "app/test/security.test.js:288",
+   "UPDATE and DELETE on audit_log fail."
+  ],
+  [
+   "FR-20",
+   "EV-36",
+   "Code",
+   "app/src/routes/auth.js:94",
+   "Reset request: same answer, 3/hour, hashed 256-bit token, base URL from config."
+  ],
+  [
+   "FR-20",
+   "EV-37",
+   "Test",
+   "app/test/security.test.js:179",
+   "Single-use hashed token; old sessions ended."
+  ],
+  [
+   "FR-21",
+   "EV-38",
+   "Code",
+   "app/src/validation.js:33",
+   "Expense schema: amount, description, date, participants."
+  ],
+  [
+   "FR-21",
+   "EV-39",
+   "Test",
+   "app/test/security.test.js:58",
+   "Nine invalid inputs rejected with 400."
+  ],
+  [
+   "FR-22",
+   "EV-40",
+   "Code",
+   "app/src/authz.js:62",
+   "Who may delete a settlement payment."
+  ],
+  [
+   "FR-22",
+   "EV-41",
+   "Test",
+   "app/test/permissions.test.js:59",
+   "Permission matrix row for settlement deletion."
+  ],
+  [
+   "FR-23",
+   "EV-42",
+   "Configuration",
+   "app/src/config.js:22",
+   "No daily expense cap; only a general per-minute limit."
+  ],
+  [
+   "FR-24",
+   "EV-43",
+   "Code",
+   "app/src/security.js:88",
+   "CSV formula neutralisation."
+  ],
+  [
+   "FR-24",
+   "EV-44",
+   "Test",
+   "app/test/security.test.js:294",
+   "=HYPERLINK(...) exported as text."
+  ],
+  [
+   "FR-25",
+   "EV-45",
+   "Code",
+   "app/src/money.js:62",
+   "Settle-up plan."
+  ],
+  [
+   "FR-25",
+   "EV-46",
+   "Test",
+   "app/test/money.test.js:69",
+   "Transfer count bound and zero balances afterwards."
+  ],
+  [
+   "FR-26",
+   "EV-47",
+   "Code",
+   "app/src/money.js:87",
+   "Balance breakdown."
+  ],
+  [
+   "FR-26",
+   "EV-48",
+   "Test",
+   "app/test/money.test.js:89",
+   "Breakdown adds up to the balance."
+  ],
+  [
+   "FR-27",
+   "EV-49",
+   "Code",
+   "app/src/routes/auth.js:149",
+   "Change password with re-authentication."
+  ],
+  [
+   "FR-27",
+   "EV-50",
+   "Test",
+   "app/test/security.test.js:199",
+   "Wrong current password refused; other sessions ended."
+  ],
+  [
+   "FR-28",
+   "EV-51",
+   "Code",
+   "app/src/routes/groups.js:21",
+   "Content-based type check (magic bytes)."
+  ],
+  [
+   "FR-28",
+   "EV-52",
+   "Code",
+   "app/src/routes/groups.js:40",
+   "Server-generated file name, stored outside the web root."
+  ],
+  [
+   "FR-28",
+   "EV-53",
+   "Test",
+   "app/test/security.test.js:84",
+   "HTML with .png name rejected."
+  ],
+  [
+   "FR-28",
+   "EV-54",
+   "Screenshot",
+   "evidence/d6/run2-2.4-upload.png",
+   "D6 upload attacks: HTML, SVG and 3 MB rejected; ../ name replaced."
+  ],
+  [
+   "NFR-03",
+   "EV-55",
+   "Code",
+   "app/views/group.ejs:15",
+   "'[A] owes [B] [amount]' statements."
+  ],
+  [
+   "NFR-04",
+   "EV-56",
+   "Design",
+   "app/public/style.css:19",
+   "Wrapping layout and horizontally scrollable tables for narrow screens."
+  ],
+  [
+   "NFR-05",
+   "EV-57",
+   "Code",
+   "app/src/routes/groups.js:167",
+   "Optimistic concurrency on edit."
+  ],
+  [
+   "NFR-05",
+   "EV-58",
+   "Test",
+   "app/test/security.test.js:259",
+   "Stale edit rejected."
+  ],
+  [
+   "NFR-07",
+   "EV-59",
+   "Code",
+   "app/src/security.js:9",
+   "Argon2id parameters."
+  ],
+  [
+   "NFR-07",
+   "EV-60",
+   "Test",
+   "app/test/security.test.js:118",
+   "Stored hash starts with $argon2id$v=19$m=19456,t=2,p=1$."
+  ],
+  [
+   "NFR-08",
+   "EV-61",
+   "Configuration",
+   "app/src/app.js:47",
+   "HSTS in production; CSP frame-ancestors 'none'."
+  ],
+  [
+   "NFR-08",
+   "EV-62",
+   "Test",
+   "app/test/security.test.js:208",
+   "Secure cookie and HSTS header in production mode."
+  ],
+  [
+   "NFR-09",
+   "EV-63",
+   "Code",
+   "app/src/authz.js:16",
+   "Central authorization service."
+  ],
+  [
+   "NFR-09",
+   "EV-64",
+   "Test",
+   "app/test/permissions.test.js:93",
+   "70 permission-matrix tests (14 actions x 5 roles)."
+  ],
+  [
+   "NFR-10",
+   "EV-65",
+   "Configuration",
+   "app/src/config.js:34",
+   "Group and member limits."
+  ],
+  [
+   "NFR-12",
+   "EV-66",
+   "Design",
+   "app/README.md:33",
+   "Module layout."
+  ],
+  [
+   "NFR-14",
+   "EV-67",
+   "Code",
+   "app/src/db/index.js:14",
+   "Database file readable only by the app account."
+  ],
+  [
+   "NFR-16",
+   "EV-68",
+   "Code",
+   "app/src/db/schema.sql:34",
+   "Money stored as integer cents."
+  ],
+  [
+   "NFR-16",
+   "EV-69",
+   "Test",
+   "app/test/money.test.js:30",
+   "Shares sum to the total for 3,500+ combinations."
+  ],
+  [
+   "NFR-17",
+   "EV-70",
+   "Configuration",
+   "app/vitest.config.js:13",
+   "90 % coverage threshold on money.js."
+  ],
+  [
+   "NFR-17",
+   "EV-71",
+   "Test report",
+   "evidence/tests/test-and-coverage-output.txt:24",
+   "money.js 100 % lines, 97.8 % branches; 144 tests pass."
+  ],
+  [
+   "NFR-18",
+   "EV-72",
+   "Code",
+   "app/src/db/index.js:19",
+   "Writes committed in a transaction before the response."
+  ],
+  [
+   "NFR-19",
+   "EV-73",
+   "Code",
+   "app/views/privacy.ejs:2",
+   "Privacy notice."
+  ],
+  [
+   "NFR-19",
+   "EV-74",
+   "Test",
+   "app/test/security.test.js:301",
+   "No member email on group pages."
+  ],
+  [
+   "NFR-20",
+   "EV-75",
+   "Code",
+   "app/src/app.js:53",
+   "Per-IP limit on auth routes."
+  ],
+  [
+   "NFR-20",
+   "EV-76",
+   "Code",
+   "app/src/routes/auth.js:57",
+   "Account lockout after 5 failures with owner notification."
+  ],
+  [
+   "NFR-20",
+   "EV-77",
+   "Test",
+   "app/test/security.test.js:146",
+   "Lockout and notification."
+  ],
+  [
+   "NFR-20",
+   "EV-78",
+   "Test",
+   "app/test/security.test.js:154",
+   "4th attempt gets 429 with limit 3."
+  ],
+  [
+   "NFR-21",
+   "EV-79",
+   "Code",
+   "app/src/logger.js:18",
+   "Structured security events."
+  ],
+  [
+   "NFR-21",
+   "EV-80",
+   "Configuration",
+   "app/src/logger.js:8",
+   "Redaction of password/token/cookie fields."
+  ],
+  [
+   "NFR-22",
+   "EV-81",
+   "Code",
+   "app/src/repo.js:10",
+   "v4 UUIDs for all identifiers."
+  ],
+  [
+   "NFR-23",
+   "EV-82",
+   "Code",
+   "app/src/security.js:70",
+   "CSRF check on every POST."
+  ],
+  [
+   "NFR-23",
+   "EV-83",
+   "Test",
+   "app/test/security.test.js:101",
+   "POST without token gets 403."
+  ],
+  [
+   "NFR-23",
+   "EV-84",
+   "Screenshot",
+   "evidence/d6/run2-2.5-csrf.png",
+   "Attacker page on another port blocked with 403."
+  ],
+  [
+   "NFR-24",
+   "EV-85",
+   "Configuration",
+   "app/src/app.js:62",
+   "Request body limit."
+  ],
+  [
+   "NFR-24",
+   "EV-86",
+   "Test",
+   "app/test/security.test.js:91",
+   "Oversized upload rejected."
+  ],
+  [
+   "NFR-25",
+   "EV-87",
+   "Configuration",
+   "app/src/app.js:39",
+   "CSP without inline scripts; Referrer-Policy."
+  ],
+  [
+   "NFR-25",
+   "EV-88",
+   "Test",
+   "app/test/security.test.js:35",
+   "Payload rendered as text."
+  ],
+  [
+   "NFR-25",
+   "EV-89",
+   "Screenshot",
+   "evidence/d6/run2-2.3-xss.png",
+   "Victim page shows the payload as text; 0 alerts."
+  ],
+  [
+   "NFR-26",
+   "EV-90",
+   "Code",
+   "app/src/db/index.js:1",
+   "Prepared statements only."
+  ],
+  [
+   "NFR-26",
+   "EV-91",
+   "Test",
+   "app/test/security.test.js:25",
+   "Payload stored as data; table intact."
+  ],
+  [
+   "NFR-26",
+   "EV-92",
+   "Screenshot",
+   "evidence/d6/run2-2.1-sqli-expense.png",
+   "D6 SQL-injection attempt stored as text."
+  ],
+  [
+   "NFR-27",
+   "EV-93",
+   "Code",
+   "app/src/validation.js:2",
+   "Allow-list schemas."
+  ],
+  [
+   "NFR-27",
+   "EV-94",
+   "Test",
+   "app/test/security.test.js:45",
+   "createdBy/groupId/amount_cents ignored."
+  ],
+  [
+   "NFR-27",
+   "EV-95",
+   "Screenshot",
+   "evidence/d6/run2-2.2-mass-assignment.png",
+   "D6 mass-assignment attempt ignored."
+  ],
+  [
+   "NFR-28",
+   "EV-96",
+   "Code",
+   "app/src/app.js:34",
+   "No framework banner; generic error handler below it."
+  ],
+  [
+   "NFR-28",
+   "EV-97",
+   "Test",
+   "app/test/security.test.js:306",
+   "Generic 404 page without stack trace."
+  ],
+  [
+   "NFR-29",
+   "EV-98",
+   "Configuration",
+   ".github/workflows/ci.yml:26",
+   "Dependency audit in CI with lock file (npm ci)."
+  ],
+  [
+   "NFR-29",
+   "EV-99",
+   "Test report",
+   "evidence/tests/npm-audit.txt:2",
+   "npm audit result."
+  ],
+  [
+   "NFR-30",
+   "EV-100",
+   "Configuration",
+   ".gitignore:2",
+   ".env is git-ignored."
+  ],
+  [
+   "NFR-30",
+   "EV-101",
+   "Code",
+   "app/src/config.js:28",
+   "App refuses to start without a 256-bit secret."
+  ]
+ ],
+ "threats": [
+  [
+   "T-01",
+   "A-01",
+   "S \u2013 Spoofing",
+   "AP1 runs leaked email/password pairs against POST /login (MS-01).",
+   "FR-01, NFR-07, NFR-20",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-02",
+   "A-02",
+   "S \u2013 Spoofing",
+   "A stolen or fixed session ID is reused to act as the victim.",
+   "FR-02",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-03",
+   "A-06",
+   "S \u2013 Spoofing",
+   "Attacker guesses or replays a reset token, or poisons the reset link via the Host header.",
+   "FR-20",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-04",
+   "A-03",
+   "T \u2013 Tampering",
+   "AP2 edits or deletes an expense they did not create by changing the ID or adding hidden fields (MS-03).",
+   "FR-09, FR-10, NFR-27",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-05",
+   "A-03",
+   "T \u2013 Tampering",
+   "A malicious page makes a logged-in member's browser delete an expense or record a payment (CSRF).",
+   "NFR-23, FR-02",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-06",
+   "A-03",
+   "T \u2013 Tampering",
+   "SQL injection through a form field or URL parameter changes or reads the database.",
+   "NFR-26",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-07",
+   "A-08",
+   "T \u2013 Tampering",
+   "A member uploads HTML/SVG disguised as a receipt, or a file name with ../, to plant script or overwrite files.",
+   "NFR-24 (size only)",
+   "Partially",
+   "Add new (FR-28)"
+  ],
+  [
+   "T-08",
+   "A-07",
+   "R \u2013 Repudiation",
+   "The organizer deletes an expense and later denies it, or edits the audit trail.",
+   "FR-19",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-09",
+   "A-03",
+   "R \u2013 Repudiation",
+   "A debtor records a payment they never made and later denies recording it.",
+   "FR-22, FR-18, FR-19",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-10",
+   "A-03",
+   "I \u2013 Information disclosure",
+   "AP2 changes group or expense IDs in URLs to read other groups (IDOR, MS-02).",
+   "FR-17, NFR-22, NFR-09",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-11",
+   "A-04",
+   "I \u2013 Information disclosure",
+   "AP1 learns which emails have accounts through register, login or reset responses (MS-05).",
+   "FR-01, FR-20, NFR-20",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-12",
+   "A-08",
+   "I \u2013 Information disclosure",
+   "A non-member downloads a receipt by guessing its URL or file path.",
+   "FR-17 (does not mention receipts)",
+   "Partially",
+   "Add new (FR-28)"
+  ],
+  [
+   "T-13",
+   "A-09",
+   "I \u2013 Information disclosure",
+   "The session secret is committed to Git and used to forge session cookies.",
+   "FR-02 (secret 'from configuration')",
+   "Partially",
+   "Add new (NFR-30)"
+  ],
+  [
+   "T-14",
+   "A-10",
+   "I \u2013 Information disclosure",
+   "Passwords, reset or invitation tokens end up in log files.",
+   "NFR-21",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-15",
+   "A-02",
+   "I \u2013 Information disclosure",
+   "Stored XSS in a description or name runs in another member's browser and steals data.",
+   "NFR-25, FR-02 (HttpOnly)",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-16",
+   "A-01",
+   "D \u2013 Denial of service",
+   "Attacker keeps a victim locked out by failing logins on purpose.",
+   "NFR-20",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-17",
+   "A-03",
+   "D \u2013 Denial of service",
+   "A script floods the server with requests or very large bodies.",
+   "NFR-24",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-18",
+   "A-03",
+   "E \u2013 Elevation of privilege",
+   "A member makes themselves organizer, or joins a group without an invitation, by forging request fields.",
+   "NFR-27, FR-05",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-19",
+   "A-05",
+   "E \u2013 Elevation of privilege",
+   "A leaked or guessed invitation link lets strangers join a group (MS-04).",
+   "FR-04, FR-05",
+   "Fully",
+   "Unchanged"
+  ],
+  [
+   "T-20",
+   "A-03",
+   "E \u2013 Elevation of privilege",
+   "A vulnerable npm dependency gives an attacker code execution on the server.",
+   "NFR-29",
+   "Fully",
+   "Unchanged"
+  ]
+ ],
+ "assets": [
+  [
+   "A-01",
+   "Login credentials (email, password hash)",
+   "Authentication data",
+   "Account takeover if guessed, cracked or reused (AP1).",
+   "users table in DS1; sent at POST /login and /register (HTTPS when deployed)."
+  ],
+  [
+   "A-02",
+   "Session identifier (ss.sid cookie)",
+   "Authentication data",
+   "Whoever holds it acts as the user until it expires.",
+   "Browser cookie; sessions table in DS1."
+  ],
+  [
+   "A-03",
+   "Group financial data (expenses, shares, settlement payments, balances)",
+   "Business / financial data (integrity)",
+   "Changing it shifts debts between real people; reading it reveals spending habits.",
+   "expenses, expense_shares, settlements tables; group pages, CSV export."
+  ],
+  [
+   "A-04",
+   "Personal data (display name, email, group membership)",
+   "Personal data",
+   "Email addresses can be harvested for phishing (F9); membership reveals relationships.",
+   "users and memberships tables; shown on group pages (names only)."
+  ],
+  [
+   "A-05",
+   "Invitation tokens",
+   "Access-granting secret",
+   "A valid token gives membership of a group and so all its financial data.",
+   "Link/email to invitee; only SHA-256 hash in invitations table."
+  ],
+  [
+   "A-06",
+   "Password-reset tokens",
+   "Authentication secret",
+   "A valid token lets anyone set the account password.",
+   "Email (data/outbox locally); only SHA-256 hash in password_resets table."
+  ],
+  [
+   "A-07",
+   "Audit trail",
+   "Accountability data",
+   "The only proof of who changed what; must not be altered.",
+   "audit_log table (append-only triggers); audit page."
+  ],
+  [
+   "A-08",
+   "Receipt images",
+   "Uploaded files / personal data",
+   "May show addresses or card digits; a malicious file could attack other members.",
+   "data/uploads (outside the web root); GET /expenses/:id/receipt."
+  ],
+  [
+   "A-09",
+   "Session-signing secret",
+   "Secret / configuration",
+   "Leak allows forging session cookies for any user.",
+   ".env file on the server (git-ignored)."
+  ],
+  [
+   "A-10",
+   "Security logs",
+   "Monitoring data",
+   "Needed to detect attacks; must not contain secrets.",
+   "JSON lines on stdout of the server process."
+  ]
+ ]
+}

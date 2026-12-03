@@ -1,0 +1,2 @@
+$ npm audit --audit-level=high   (2026-12-03T20:38Z, via registry.yarnpkg.com mirror)
+found 0 vulnerabilities

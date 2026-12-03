@@ -1,0 +1,26 @@
+# CI hardening (SI3): tests, coverage threshold and dependency audit on every push and pull request.
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read            # least privilege for the workflow token
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci --ignore-scripts          # exact versions from the lock file, no install scripts
+      - run: npm run test:coverage            # fails if src/money.js coverage < 90 % (NFR-17)
+      - run: npm audit --audit-level=high     # fails on high/critical advisories (NFR-29)

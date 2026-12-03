@@ -315,3 +315,30 @@ def _sr_c():
 
 
 SR_C = _sr_c()
+
+
+# ---------------------------------------------------------------- SR-D (D4, STRIDE) = final set, frozen for D5-D7
+SR_D_CHANGES = {
+    "FR-28": ("Added", "T-07, T-12",
+              "The system shall allow a member to attach one receipt image (PNG or JPEG, at most 2 MB) to an expense; the file type shall be checked from the file content, the file shall be stored outside the web root under a server-generated name, and it shall be served only to members of the expense's group.",
+              "STRIDE on the receipt store found that uploads were covered only by a size limit (NFR-24): a disguised HTML/SVG file (tampering, T-07) or a guessed receipt URL (disclosure, T-12) were not addressed."),
+    "NFR-30": ("Added", "T-13",
+               "(Security) The system shall keep secrets (the session secret and any future API keys) out of the source code and out of Git, in a git-ignored .env file; the repository shall contain only a .env.example with placeholder values, and the application shall refuse to start without a secret of at least 256 bits.",
+               "FR-02 says the secret comes from configuration but not where that configuration lives; a committed secret would let anyone forge session cookies (T-13)."),
+}
+
+ORDER_D = [f"FR-{i:02d}" for i in range(1, 29)] + [f"NFR-{i:02d}" for i in range(1, 31) if i != 13]
+
+
+def _sr_d():
+    c = {r["id"]: r for r in SR_C}
+    out = []
+    for rid in ORDER_D:
+        if rid in SR_D_CHANGES:
+            out.append({"id": rid, "text": SR_D_CHANGES[rid][2], "status": "Added", "source": "STRIDE " + SR_D_CHANGES[rid][1]})
+        else:
+            out.append(dict(c[rid]))
+    return out
+
+
+SR_D = _sr_d()

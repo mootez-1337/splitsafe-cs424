@@ -1,0 +1,56 @@
+// SplitSafe data-flow diagram (level 1). Dashed boxes = trust zones; red labels = D4 threat IDs.
+digraph DFD {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.45, ranksep=0.9, pad=0.3, label="SplitSafe data-flow diagram with trust boundaries (TB) and D4 threats (T)", labelloc=t, fontsize=14];
+  node  [fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=8.5, color="#444444"];
+
+  subgraph cluster_client {
+    label="Zone 1: user's device (untrusted)"; style=dashed; color="#c0392b"; fontcolor="#c0392b";
+    anon   [label="Anonymous visitor\n(browser)", shape=box, style=filled, fillcolor="#fdebd0"];
+    member [label="Member / Organizer\n(browser)\n<T-02, T-05, T-15>", shape=box, style=filled, fillcolor="#fdebd0"];
+  }
+
+  subgraph cluster_server {
+    label="Zone 2: SplitSafe server (Node.js / Express)"; style=dashed; color="#1f3a5f"; fontcolor="#1f3a5f";
+    auth  [label="1. Authentication &\nsession management\n<T-01, T-03, T-11, T-16>", shape=ellipse, style=filled, fillcolor="#d6eaf8"];
+    authz [label="2. Authorization service\n(membership / ownership)\n<T-04, T-10, T-18>", shape=ellipse, style=filled, fillcolor="#d6eaf8"];
+    core  [label="3. Groups, expenses,\nsettlements, invitations\n<T-06, T-09, T-17, T-19>", shape=ellipse, style=filled, fillcolor="#d6eaf8"];
+    upl   [label="4. Receipt upload\n& download\n<T-07, T-12>", shape=ellipse, style=filled, fillcolor="#d6eaf8"];
+    mailp [label="5. Mailer", shape=ellipse, style=filled, fillcolor="#d6eaf8"];
+    cfg   [label=".env config\n(session secret)\n<T-13>", shape=cylinder, style=filled, fillcolor="#fcf3cf"];
+  }
+
+  subgraph cluster_data {
+    label="Zone 3: data stores (server file system, owner-only permissions)"; style=dashed; color="#196f3d"; fontcolor="#196f3d";
+    db   [label="DS1 SQLite database\nusers, groups, memberships,\nexpenses, settlements, invitations,\nreset tokens, sessions\n<T-06>", shape=cylinder, style=filled, fillcolor="#d5f5e3"];
+    aud  [label="DS2 Audit log\n(append-only table)\n<T-08>", shape=cylinder, style=filled, fillcolor="#d5f5e3"];
+    files[label="DS3 Receipt files\n(data/uploads, outside web root)", shape=cylinder, style=filled, fillcolor="#d5f5e3"];
+    logs [label="DS4 Security log\n(JSON, stdout)\n<T-14>", shape=cylinder, style=filled, fillcolor="#d5f5e3"];
+  }
+
+  subgraph cluster_ext {
+    label="Zone 4: third party"; style=dashed; color="#7d3c98"; fontcolor="#7d3c98";
+    email [label="Email delivery\n(local: data/outbox;\nproduction: mail service)", shape=box, style=filled, fillcolor="#e8daef"];
+  }
+  deps [label="npm dependencies\n<T-20>", shape=note, style=filled, fillcolor="#f2f3f4"];
+
+  anon   -> auth  [label="TB-01: register / login /\nreset (email, password)"];
+  member -> auth  [label="TB-01: session cookie"];
+  member -> core  [label="TB-01: forms + CSRF token\n(expense, payment, invite)"];
+  member -> upl   [label="TB-01: receipt image"];
+  auth   -> member[label="HTML, Set-Cookie"];
+  core   -> authz [label="TB-04/TB-05: group,\nexpense, settlement IDs"];
+  upl    -> authz [label="TB-04: expense ID"];
+  auth   -> db    [label="TB-02: user, hash,\nsession, reset hash"];
+  core   -> db    [label="TB-02: parameterized SQL"];
+  core   -> aud   [label="TB-02: who / what / when"];
+  authz  -> db    [label="TB-02: membership lookup"];
+  upl    -> files [label="TB-02: random file name"];
+  auth   -> logs  [label="security events"];
+  authz  -> logs  [label="access denials"];
+  auth   -> mailp [label="reset link, lockout notice"];
+  core   -> mailp [label="invitation link"];
+  mailp  -> email [label="TB-03: email (token in link)"];
+  cfg    -> auth  [label="session secret"];
+  deps   -> core  [style=dotted, label="code supply chain"];
+}
