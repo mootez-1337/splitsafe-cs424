@@ -1,0 +1,69 @@
+You are a security requirements analyst. Review the software requirements below for security weaknesses, gaps and ambiguities.
+
+Project context:
+<context>
+SplitSafe is a web application that lets groups of people, such as roommates, travel companions or friends, record shared expenses (amount, description, payer, participants) and computes who owes whom, per group and across all of a user's groups. Roles: anonymous guest, member, and group organizer (the member who created the group); there is no global administrator. Data: user accounts, groups, group memberships, expenses, expense shares, invitations (link or email), settlement payments and audit log entries. Planned implementation: a server-rendered Node.js/Express web application with a SQLite database, server-side sessions, run locally for a university course project and later deployable behind HTTPS.
+</context>
+
+Requirements:
+<requirements>
+FR-01: The system shall allow a user to register a personal account using an email address and a password of 10 to 128 characters; the email address shall be unique.
+FR-02: The system shall allow a registered user to log in and log out; at login the session identifier shall be regenerated, at logout the session shall be destroyed on the server, and a session shall expire after 30 minutes of inactivity or 12 hours in total. Session cookies shall be HttpOnly, Secure and SameSite=Lax.
+FR-03: The system shall allow a logged-in user to create a new expense group with a name.
+FR-04: The system shall allow a group organizer to invite others via a shareable link or email invitation; each invitation shall carry a random token of at least 128 bits, be valid for one group only, expire after 7 days, and be revocable by the organizer.
+FR-05: The system shall allow a registered user to join an existing group by accepting an invitation.
+FR-06: The system shall prompt an unregistered user who accesses a shared group link to register or log in before joining the group.
+FR-07: The system shall allow a group member to add an expense to a group, including amount, description, payer, and the members it is split between.
+FR-08: The system shall support splitting an expense equally among selected group members.
+FR-09: The system shall allow only the member who created an expense, or the group organizer, to edit that expense's amount, description, payer, and participants; this check shall be made on the server for every edit request, and the expense's creator, group and timestamps shall never be taken from client input.
+FR-10: The system shall allow only the member who created an expense, or the group organizer, to delete that expense; this check shall be made on the server for every delete request.
+FR-11: The system shall calculate, for each group, the running balance of who owes whom based on recorded expenses and settlement payments.
+FR-12: The system shall display a group's full expense history, ordered by date.
+FR-13: The system shall display a group's current balances showing each member's net position.
+FR-14: The system shall allow a logged-in user to view a personal summary of their balances across all groups they belong to.
+FR-15: The system shall allow a group organizer to remove a member from a group, provided that member's balance in the group is settled (zero).
+FR-16: The system shall allow a member to leave a group, provided their balance in that group is settled (zero).
+FR-17: The system shall restrict access to group data (expenses, balances, membership, settlement payments, audit trail and invitations) to logged-in members of that group, checking membership on the server for every request that contains a group, expense, settlement or invitation identifier, and shall answer a non-member with the same 'not found' response as for a non-existent item.
+FR-18: The system shall display an in-app notification to every other member of a group when an expense or settlement payment in that group is added, edited, or deleted, stating who made the change, which item changed and, for edits, the previous and new amount.
+FR-19: The system shall maintain an audit trail of every addition, edit, and deletion of expenses and settlement payments, recording who made the change, when, and the previous and new values, and shall let every member of the group view the audit trail of that group.
+FR-20: The system shall allow a user to reset a forgotten password via an emailed link; the reset request shall give the same response whether or not the email is registered, and the link's token shall be random, stored only as a hash, single-use, and expire after 30 minutes. A successful reset shall end the user's other sessions.
+FR-21: The system shall validate expense input so that the amount is a positive number with at most two decimal places, the description is not empty, and the payer and every participant are current members of the group.
+FR-22: The system shall allow a group member to record a settlement payment that they made to, or received from, another member, and shall update the group balances accordingly; a settlement payment may be deleted only by the member who recorded it or by the group organizer.
+FR-23: The system shall allow a group member to record at least 200 expenses per group per day; it shall not impose a lower daily limit on expense entry.
+FR-24: The system shall allow any member of a group to export that group's expense history and settlement payments as a CSV file.
+FR-25: The system shall show, for each group, a suggested list of settlement transfers that settles all balances in no more transfers than the number of members with a non-zero balance minus one.
+FR-26: The system shall allow a member to view, for any group they belong to, a breakdown of their balance listing each expense share and settlement payment that contributes to it.
+NFR-01: (Performance) The system shall calculate and display updated group balances within 2 seconds of an expense being added, edited, or deleted.
+NFR-02: (Performance) The system shall load a group's expense history and balance view within 3 seconds under normal load.
+NFR-03: (Usability) The system shall present each balance as a plain-language statement of the form "[Member A] owes [Member B] [amount]", with amounts shown to two decimal places.
+NFR-04: (Usability) The system shall provide a responsive web interface that is fully usable on screen widths from 360 px (mobile) to 1920 px (desktop) without horizontal scrolling.
+NFR-05: (Reliability) The system shall ensure expense and balance calculations remain consistent and accurate after concurrent edits by multiple group members, so that all members of a group viewing the group after the same set of changes see identical balances.
+NFR-06: (Reliability) The system shall achieve at least 99.5% uptime, excluding scheduled maintenance.
+NFR-07: (Security) The system shall store user passwords using Argon2id with a unique salt per password.
+NFR-08: (Security) The system shall encrypt data in transit using HTTPS/TLS.
+NFR-09: (Security) The system shall ensure that only authenticated, authorized group members can view or modify that group's expense data.
+NFR-10: (Scalability) The system shall support groups of up to 50 members and users belonging to up to 50 groups without noticeable performance degradation.
+NFR-11: (Scalability) The system shall support at least 500 concurrent users while still meeting the response times defined in NFR-01 and NFR-02.
+NFR-12: (Maintainability) The system shall be built using a modular architecture that allows individual features (e.g., splitting logic, notifications) to be updated independently.
+NFR-14: (Reliability, data durability) The system shall back up group and expense data at least once every 24 hours and retain each backup for at least 30 days.
+NFR-15: (Compatibility) The system shall support the latest two major versions of common web browsers (Chrome, Firefox, Safari, Edge).
+NFR-16: (Reliability, accuracy) The system shall store and compute monetary amounts using exact decimal arithmetic (two decimal places) and shall distribute any rounding remainder so that the shares of an expense always sum exactly to its total.
+NFR-17: (Maintainability) The system shall have automated unit tests covering at least 90% of the balance-calculation and expense-splitting code.
+NFR-18: (Reliability, durability) The system shall write every expense and settlement payment to persistent storage before confirming it to the user, so that a confirmed record is never lost by an application restart.
+NFR-19: (Privacy) The system shall collect only the personal data needed for its functions (name, email address, group and expense data) and shall not share personal or expense data with third parties.
+NFR-20: (Security) The system shall limit login attempts to 10 per IP address per 15 minutes and shall lock an account for 15 minutes after 5 consecutive failed logins, showing the same generic error message for a wrong email or a wrong password.
+NFR-21: (Security) The system shall log security events (successful and failed logins, lockouts, password resets, and access-control denials) with time, user ID if known, and IP address, and shall never log passwords, reset tokens or session identifiers.
+NFR-22: (Security) The system shall use random, non-sequential identifiers (UUIDs) for users, groups, expenses, settlement payments and invitations in URLs and requests.
+</requirements>
+
+Instructions:
+1. Review every requirement. Look for missing, vague, untestable or conflicting security requirements.
+2. Consider these security areas: authentication and account management, authorization and access control, input validation, data protection (at rest and in transit), session management, logging and monitoring, error handling, abuse of business logic, availability, and privacy.
+3. Give your suggestions as a table with these columns: ID | Suggestion | Related requirement | Security area | Reason.
+4. Number the suggestions AI-01, AI-02, AI-03 and so on, in order.
+5. Write each suggestion as a testable requirement that starts with "The system shall".
+6. In the Related requirement column, give the ID of the requirement the suggestion relates to, or write GAP if no existing requirement covers it.
+7. Keep each reason to one or two sentences.
+8. Do not comment on requirements that are already adequate.
+9. After the table, list under the heading "Assumptions" anything you had to assume because the context did not say.
+10. Do not ask me questions. Answer in a single response.
