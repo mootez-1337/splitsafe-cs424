@@ -91,7 +91,7 @@ npm run audit
 | D7 | [Authentication worksheet](deliverables/D7_SplitSafe_Authentication_Worksheet.pdf) | Method choice, self-audit, top 3 fixes |
 | — | [Final presentation](deliverables/SplitSafe_Final_Presentation.pdf) ([pptx](deliverables/SplitSafe_Final_Presentation.pptx)) | The security journey in 14 slides |
 
-Each document has a `.docx` version next to it and is generated from the official course templates by `tools/build_*.py`. The requirement data lives in [`research/`](research/).
+Each document has a `.docx` version next to it and is generated from the official course templates by `tools/build_*.py`. The presentation is built by [`tools/deck/build_deck.js`](tools/deck/build_deck.js) (pptxgenjs: `cd tools/deck && npm ci && node build_deck.js`). The requirement data lives in [`research/`](research/).
 
 ## Repository layout
 
