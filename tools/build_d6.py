@@ -28,7 +28,7 @@ for r in due.runs:
 dk.fill_kv(T[0], {
     "Student name": "Mootez Benslimen",
     "Project title": "SplitSafe – Shared Expense Tracking and Splitting Web Application",
-    "Repository link": "[TO FILL BY STUDENT: GitHub URL once pushed] (local repository; app in app/)",
+    "Repository link": "https://github.com/mootez-1337/splitsafe-cs424 (private; app in app/)",
     "Commit submitted": f"{SCRIPT_COMMIT} (application + attack script, tested in run 1); retest evidence in {RETEST_COMMIT}",
 })
 
@@ -129,11 +129,8 @@ report(T[6], {
 for p in doc.paragraphs:
     if p.text.startswith("☐"):
         txt = p.text
-        done = not txt.strip().startswith("☐  Commits pushed")
         for r in p.runs:
-            r.text = r.text.replace("☐", "☑" if done else "☐")
-        if not done:
-            p.add_run("  [TO DO BY STUDENT: push the repository and add its link above]")
+            r.text = r.text.replace("☐", "☑")
 
 doc.save(OUT)
 print("saved", OUT)

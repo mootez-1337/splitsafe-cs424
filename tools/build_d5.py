@@ -21,7 +21,7 @@ dk.fill_kv(T[0], {
     "Hosting / Deployment Target": "Course version: local only, http://127.0.0.1:3000 with fake seed data. Intended deployment: one "
         "Linux server behind a TLS-terminating reverse proxy (HTTPS only), NODE_ENV=production, mail through a transactional "
         "email provider.",
-    "Repository Link": "Local Git repository (folder app/, design/, evidence/). [TO FILL BY STUDENT: GitHub URL once pushed]",
+    "Repository Link": "https://github.com/mootez-1337/splitsafe-cs424 (private; app in app/, diagrams in design/, evidence in evidence/)",
 })
 
 # ---- 1. DFD image in the diagram cell
